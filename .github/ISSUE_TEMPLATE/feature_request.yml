@@ -1,0 +1,59 @@
+name: 3. 新功能建议 / 体验增强
+description: 为后续版本提出实用的新功能、新语言方向、快捷键或界面定制需求
+title: "[功能建议]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出清晰、可执行的新功能建议！为了让好点子更快落地到后续更新，请尽量写明具体使用场景、期望交互方式与配置方式。
+  - type: dropdown
+    id: category
+    attributes:
+      label: 期望增强的模块方向
+      options:
+        - 目标翻译语言支持（例如 中→日 / 中→韩 / 双向切换 / 自动识别）
+        - 快捷键与上屏方式（自定义热键、自动追加空格/标点、仅上屏译文或中英对照）
+        - 悬浮栏视觉与布局（字号、配色主题、浅色/深色自适应、多行长译文展开）
+        - 候选词范围扩展（支持第 5~9 项或翻页后继续实时翻译）
+        - 配置与易用性（托盘菜单/可视化设置面板、配置文件 config.json 热加载）
+        - 自动化版本适配（特征码扫描替代固定偏移，减少大版本失效）
+        - 其他增强需求
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: 痛点或典型使用场景
+      description: 在什么场景下需要这个功能？没有它时目前有什么不便？
+      placeholder: "例如：在写英文邮件或境外聊天时，经常需要……"
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_design
+    attributes:
+      label: 期望的实现交互与行为
+      description: 请尽量具体描述输入过程、快捷键按键、界面展示效果或默认开关预期。
+      placeholder: |
+        例如：
+        - 希望通过配置文件或快捷键切换目标语言（zh->en / zh->ja）
+        - 默认行为保持 Ctrl+1..4 不变，新增 Ctrl+Shift+1..4 直接复制译文到剪贴板等
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 你认为该功能的实用优先级
+      options:
+        - 高（日常高频刚需，能显著提升效率）
+        - 中（特定场景很有帮助，可逐步规划）
+        - 低（锦上添花 / 个性化偏好）
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充参考与兼容性顾虑
+      description: 例如参考了哪款同类工具的设计，或可能与哪些常用软件冲突。
+    validations:
+      required: false

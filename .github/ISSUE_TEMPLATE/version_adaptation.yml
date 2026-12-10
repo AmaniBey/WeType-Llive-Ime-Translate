@@ -1,0 +1,48 @@
+name: 2. 微信输入法新版本适配申请
+description: 微信输入法自动更新高于 3.0.3.11 后插件失效？点此提交新版本信息以便适配偏移
+title: "[版本适配]: 微信输入法 "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        插件会直接读取 `wetype_renderer.exe` 内部候选窗内存布局与 `libwxhld.dll` 导出接口。当微信输入法更新版本导致候选词提取或翻译失效时，请填写本模板协助快速跟进适配。
+  - type: input
+    id: new_version
+    attributes:
+      label: 新版微信输入法版本号
+      description: 请查看 `C:\Program Files\Tencent\WeType\` 下新增的版本号子目录，或查看安装包版本号。
+      placeholder: "例如：3.0.4.15"
+    validations:
+      required: true
+  - type: input
+    id: sha_or_link
+    attributes:
+      label: 官方下载渠道或目录结构说明
+      description: 请贴出新版官网下载页链接或安装目录名，便于复现提取对应二进制特征。
+      placeholder: "例如：官网正式版 / 灰度测试版 + 目录路径"
+    validations:
+      required: true
+  - type: dropdown
+    id: behavior_on_new
+    attributes:
+      label: 在新版本下的实际表现
+      options:
+        - ktmw32.dll 已加载，但打字完全不出悬浮栏
+        - 悬浮栏出现，但候选词错乱或位置明显偏移
+        - 悬浮栏显示 ... / -（内置翻译接口变化）
+        - 新版安装目录结构变化（找不到 wetype_renderer.exe）
+        - 其他情况（请在下方补充）
+    validations:
+      required: true
+  - type: textarea
+    id: file_list
+    attributes:
+      label: 新版目录文件列表与版本信息
+      description: 可在 PowerShell 运行 `Get-ChildItem "C:\Program Files\Tencent\WeType\<新版本号>" -Name` 并贴出结果，同时附上 `(Get-Item ...\wetype_renderer.exe).VersionInfo.FileVersion`。
+      placeholder: |
+        目录文件：...
+        wetype_renderer.exe FileVersion：...
+        补充日志（如设置 INFUSE_WETYPE_LOG）：...
+    validations:
+      required: false

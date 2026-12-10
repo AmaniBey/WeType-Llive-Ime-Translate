@@ -1,0 +1,90 @@
+name: 1. Bug / 异常排查反馈
+description: 插件未加载、悬浮栏未显示、翻译卡顿、快捷键冲突或崩溃异常
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题。为避免无效往返沟通，请如实填写以下环境与排查信息；不完整或未重启排查的 Issue 可能无法直接复现。
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 提交前自查（必填）
+      options:
+        - label: 我已阅读 README 的「安装步骤」「重启方式」与「常见问题 FAQ」
+          required: true
+        - label: 我已确认 ktmw32.dll 放在包含 wetype_renderer.exe 的版本目录中（非 WetypeCore_* 目录）
+          required: true
+        - label: 我在安装/替换 ktmw32.dll 后已结束旧进程并重新触发微信输入法加载
+          required: true
+  - type: input
+    id: wetype_version
+    attributes:
+      label: 微信输入法精确版本号
+      description: 可在微信输入法安装目录名（如 3.0.3.11）或右键 wetype_renderer.exe -> 属性 -> 详细信息查看
+      placeholder: "例如：3.0.3.11"
+    validations:
+      required: true
+  - type: dropdown
+    id: win_version
+    attributes:
+      label: Windows 操作系统版本 (x64)
+      options:
+        - Windows 11 24H2 / 23H2 / 22H2 (x64)
+        - Windows 10 22H2 (x64)
+        - Windows 10 其他版本 (x64)
+        - Windows Server / 其他 (请在下文说明)
+    validations:
+      required: true
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: 使用的安装方式
+      options:
+        - 一键脚本（安装到微信输入法.bat）
+        - 手动复制 ktmw32.dll 到版本目录
+    validations:
+      required: true
+  - type: input
+    id: install_path
+    attributes:
+      label: ktmw32.dll 实际放置路径
+      placeholder: "例如：C:\\Program Files\\Tencent\\WeType\\3.0.3.11\\ktmw32.dll"
+    validations:
+      required: true
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: 遇到的问题类型
+      options:
+        - 进程未加载 ktmw32.dll / 安装失败或拒绝访问
+        - 打字时候选栏正常出现，但完全不显示英文悬浮栏
+        - 悬浮栏一直显示 ... 或 -（翻译无返回）
+        - 译文列与第 1~4 候选词位置不对齐 / 被遮挡
+        - 按 Ctrl+1~4 无法上屏英文或误触其他软件快捷键
+        - 微信输入法卡死 / 闪退 / 其他异常
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤与具体现象
+      description: 请描述在什么软件（记事本/微信/浏览器/游戏等）、什么屏幕缩放比例下输入了什么内容，以及实际表现与预期差异。
+      placeholder: |
+        1. 安装方式：...
+        2. 屏幕缩放比（如 100% / 150% / 多显示器）：...
+        3. 当前测试宿主程序（如记事本 / Chrome）：...
+        4. 实际现象：...
+    validations:
+      required: true
+  - type: textarea
+    id: verify_output
+    attributes:
+      label: 模块加载核验 / 调试日志（强烈建议提供）
+      description: |
+        可设置环境变量 INFUSE_WETYPE_LOG=C:\temp\wt.log 并重启输入法后贴出日志片段，或在 PowerShell 运行 README 中的验证命令贴出输出（注意脱敏个人路径）。
+      placeholder: |
+        Get-Process wetype_renderer,wetype_server -ErrorAction SilentlyContinue | ...
+    validations:
+      required: false

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安装步骤、重启方式与常见问题 (README)
+    url: https://github.com/AmaniBey/WeType-Llive-Ime-Translate/blob/main/README.md
+    about: 提交问题前请先核对微信输入法版本 (3.0.3.11)、目录路径、重启步骤与 FAQ 排查表。

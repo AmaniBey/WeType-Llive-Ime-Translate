@@ -1,18 +1,18 @@
 name: 2. 微信输入法新版本适配申请
-description: 微信输入法自动更新高于 3.0.3.11 后插件失效？点此提交新版本信息以便适配偏移
+description: 微信输入法自动更新后若动态特征码未命中导致插件失效？点此提交新版本信息以便适配偏移
 title: "[版本适配]: 微信输入法 "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        插件会直接读取 `wetype_renderer.exe` 内部候选窗内存布局与 `libwxhld.dll` 导出接口。当微信输入法更新版本导致候选词提取或翻译失效时，请填写本模板协助快速跟进适配。
+        插件会通过运行期特征码扫描与版本预设读取 `wetype_renderer.exe` 内部候选窗内存布局及 `libwxhld.dll` 导出接口。当微信输入法大版本更新导致特征码未命中或翻译失效时，请填写本模板协助快速跟进适配。
   - type: input
     id: new_version
     attributes:
       label: 新版微信输入法版本号
       description: 请查看 `C:\Program Files\Tencent\WeType\` 下新增的版本号子目录，或查看安装包版本号。
-      placeholder: "例如：3.0.4.15"
+      placeholder: "例如：3.0.5.x"
     validations:
       required: true
   - type: input

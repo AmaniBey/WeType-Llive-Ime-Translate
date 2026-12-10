@@ -2,16 +2,16 @@
 ================================================
 
 一、适用版本：
-- 微信输入法（WeType）Windows x64 3.0.3.11
-- 核心 DLL：ktmw32.dll（SHA256: C05157421808B40C80B31B64F473C7D7D464283BE99E76C6CD06F940005D2506）
+- 微信输入法（WeType）Windows x64 3.0.4.16 / 3.0.3.11（内置特征码动态偏移解析，兼容小版本升级）
+- 核心 DLL：ktmw32.dll（SHA256: 8566F4DA8A4A00D68DA871240427CDAE81D15EAF869303691A758F9CFEF4966D）
 
 二、安装方式（任选其一）：
 1. 一键安装：双击「安装到微信输入法.bat」，在弹窗中允许管理员权限。
 2. 手动安装：
    (1) 结束进程：wetype_renderer.exe、wetype_server.exe、wetype_update.exe。
    (2) 将 ktmw32.dll 复制到包含 wetype_renderer.exe 的版本目录，例如：
-       C:\Program Files\Tencent\WeType\3.0.3.11\ktmw32.dll
-       （注意：不要放到 WetypeCore_3.0.3.11 目录；本插件不覆盖任何腾讯原文件）
+       C:\Program Files\Tencent\WeType\3.0.4.16\ktmw32.dll
+       （注意：不要放到 WetypeCore_<版本号> 目录；本插件不覆盖任何腾讯原文件）
 
 三、重启微信输入法生效：
 - 双击「重启微信输入法.bat」后，点击任意输入框按 Shift / Ctrl+Space 切出中文打字即可自动拉起。

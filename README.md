@@ -15,6 +15,7 @@
 - [7. 本地验证方法](#7-本地验证方法)
 - [8. 卸载与还原](#8-卸载与还原)
 - [9. Issue 提问模板与后续功能规划](#9-issue-提问模板与后续功能规划)
+- [10. 更新日志](#10-更新日志)
 
 ---
 
@@ -51,16 +52,16 @@ flowchart LR
 
 | 项目 | 实测基线 | 说明 |
 |---|---|---|
-| 微信输入法版本 | **WeType 3.0.3.11** (Windows x64) | 已完整端到端实测候选提取、云端翻译、DPI 对齐与 `Ctrl+1~4` 上屏 |
+| 微信输入法版本 | **WeType 3.0.4.16 / 3.0.3.11** (Windows x64) | 已完整端到端实测候选提取、云端翻译、DPI 对齐与 `Ctrl+1~4` 上屏，并内置运行期 `.text` 特征码动态偏移解析 |
 | 操作系统 | Windows 10 / Windows 11 (x64) | 需 x64 桌面版微信输入法 |
 | 宿主核心进程 | `wetype_renderer.exe`、`wetype_server.exe`、`wetype_update.exe` | 静态依赖 `ktmw32.dll`，随启动自动加载本插件 |
-| 版本兼容性说明 | 候选栏内部偏移与 `wetype_renderer.exe` (`3.0.3.11`) 绑定 | 若微信输入法自动更新至更高版本后出现候选不显示或错位，请使用「版本适配申请」Issue 模板反馈新版本号 |
+| 版本兼容性说明 | 支持多版本预设 + 启动时自动特征码定位 `NativeCandidateWindow::Impl` 偏移 | 微信输入法小版本升级时自动适配；若大版本结构重构导致失效，请使用「版本适配申请」Issue 模板反馈新版本号 |
 
 ### 2.2 仓库文件清单与校验值
 
 | 文件名 | 作用 | 备注 |
 |---|---|---|
-| `ktmw32.dll` | 单 DLL 核心插件（x64） | 大小 `2,815,488` 字节；SHA256: `C05157421808B40C80B31B64F473C7D7D464283BE99E76C6CD06F940005D2506` |
+| `ktmw32.dll` | 单 DLL 核心插件（x64） | 大小 `2,827,264` 字节；SHA256: `8566F4DA8A4A00D68DA871240427CDAE81D15EAF869303691A758F9CFEF4966D` |
 | `安装到微信输入法.bat` | 一键安装脚本 | 自动提权 + 定位版本目录 + 结束占用进程 + 复制 `ktmw32.dll` |
 | `重启微信输入法.bat` | 一键重启脚本 | 清理旧渲染/服务/更新进程，切出打字即可重新加载插件 |
 | `从微信输入法卸载.bat` | 一键卸载脚本 | 自动结束占用进程并删除各版本目录内的 `ktmw32.dll` |
@@ -72,7 +73,7 @@ flowchart LR
 
 ### 方式一：一键脚本安装（推荐）
 
-1. 从本仓库页面下载插件包（点击右上角绿色 **`Code` -> `Download ZIP`**，或前往 Releases 下载压缩包），**完整解压**到一个普通文件夹中（勿直接在压缩包预览窗口内双击运行）。
+1. 前往本仓库 **[Releases 页面](https://github.com/AmaniBey/WeType-Llive-Ime-Translate/releases)** 下载最新版发布压缩包（如 **`WeType-Live-IME-Translate-v1.0.1-win-x64.zip`**），或点击仓库主页右上角绿色 **`Code` -> `Download ZIP`**，并**完整解压**到一个普通文件夹中（勿直接在压缩包预览窗口内双击运行）。
 2. 双击运行 **`安装到微信输入法.bat`**。
 3. 当 Windows 弹出 UAC 用户账户控制提示时，点击 **「是」** 授予管理员权限（因为目标目录位于 `C:\Program Files\Tencent\WeType\`，需要写入权限且需结束后台驻留进程）。
 4. 脚本会自动查找包含 `wetype_renderer.exe` 的版本目录、关闭占用进程并将 `ktmw32.dll` 复制到位，看到 `[成功] 插件已安装！` 后按任意键关闭窗口。
@@ -82,8 +83,8 @@ flowchart LR
 
 如果微信输入法安装在自定义路径（或便携环境），可手动完成以下 4 步：
 
-1. 找到微信输入法版本号子目录（默认在 **`C:\Program Files\Tencent\WeType\3.0.3.11\`** 或 `C:\Program Files (x86)\Tencent\WeType\3.0.3.11\`）。
-   > **重要确认**：正确目录内必须能同时看到 `wetype_renderer.exe`、`wetype_server.exe`、`libwxhld.dll`。**切勿放到同级的 `WetypeCore_3.0.3.11` 文件夹中**（该目录下放置不会生效）。
+1. 找到微信输入法版本号子目录（默认在 **`C:\Program Files\Tencent\WeType\<版本号>\`**，如 `3.0.4.16` 或 `C:\Program Files (x86)\Tencent\WeType\<版本号>\`）。
+   > **重要确认**：正确目录内必须能同时看到 `wetype_renderer.exe`、`wetype_server.exe`、`libwxhld.dll`。**切勿放到同级的 `WetypeCore_<版本号>` 文件夹中**（该目录下放置不会生效）。
 2. 以管理员身份运行命令提示符，结束当前正在占用旧句柄的微信输入法进程：
    ```bat
    taskkill /f /im wetype_renderer.exe
@@ -92,7 +93,7 @@ flowchart LR
    ```
 3. 将本仓库中的 `ktmw32.dll` 复制到上述目录中：
    ```text
-   C:\Program Files\Tencent\WeType\3.0.3.11\ktmw32.dll
+   C:\Program Files\Tencent\WeType\3.0.4.16\ktmw32.dll
    ```
 4. 重新激活微信输入法并输入中文，即可看到译文悬浮栏。
 
@@ -146,12 +147,12 @@ Windows 动态链接库仅在进程启动阶段加载，因此在**首次安装�
 | 现象 / 失败模式 | 常见原因 | 定位与解决方法 |
 |---|---|---|
 | 安装或删除 `ktmw32.dll` 提示「拒绝访问」或「文件正在被另一程序使用」 | 1. 未使用管理员权限写 `Program Files`<br>2. 只关了 `renderer`/`server`，漏关同样加载了 `ktmw32.dll` 的 `wetype_update.exe` | 右键 **「以管理员身份运行」** `安装到微信输入法.bat`；若手动替换，务必先同时结束 `wetype_renderer.exe`、`wetype_server.exe` 和 `wetype_update.exe` |
-| 打字出现了中文候选框，但完全不显示英文悬浮栏 | 1. `ktmw32.dll` 放错目录（例如放进了 `WetypeCore_3.0.3.11`）<br>2. 放置后未重启输入法进程<br>3. 微信输入法已自动升级为非 `3.0.3.11` 版本导致内存偏移变化 | 用第 7 节命令确认进程是否已加载 `ktmw32.dll`；若已加载仍不出现且目录不是 `3.0.3.11`，说明输入法已升级，请提交「新版本适配申请」Issue |
+| 打字出现了中文候选框，但完全不显示英文悬浮栏 | 1. `ktmw32.dll` 放错目录（例如放进了 `WetypeCore_<版本号>`）<br>2. 放置后未重启输入法进程<br>3. 微信输入法大版本升级重构了候选窗内部结构且特征码扫描未命中 | 用第 7 节命令确认进程是否已加载 `ktmw32.dll`；可设置 `INFUSE_WETYPE_LOG=C:\temp\wt.log` 检查 `[PluginRenderer] Layout:` 输出的解析掩码与偏移，若特征码未命中请提交「新版本适配申请」Issue |
 | 悬浮栏出现了，但始终显示 `...` 或 `-` | 1. 当前第 1~4 项为纯英文/数字/符号（插件仅翻译含 CJK 汉字候选词）<br>2. `wetype_server.exe` 尚未完成管道监听或当前网络无法连通微信在线翻译 | 按第 4 节执行一次重启；设置 `INFUSE_WETYPE_LOG=C:\temp\wt.log` 后重启输入法，检查日志是否出现 `[PluginServer] Ready` 或 `Failed to resolve` |
 | 悬浮栏遮挡屏幕下方内容，或高分屏下位置偏差 | 任务栏占用工作区边界计算差异或特殊多显示器 DPI 缩放 | 默认随 `MONITORINFO.rcWork` 自动翻转；如需固定上方/下方显示，添加用户环境变量 `INFUSE_WETYPE_POSITION=above`（或 `below`）并重启输入法 |
 | 按 `Ctrl + 1~4` 变成了浏览器切标签页，未上屏英文 | 当该槽位还处于 `...` 加载中或暂无译文时，插件会主动放行 `Ctrl+1~4` 不拦截 | 待译文展示出来后再按 `Ctrl + 1~4`；若某特定应用截获底层热键（如部分管理员权限全屏程序/游戏），可确认当前是否以同级别或更高权限运行 |
 | 杀毒软件 / Windows Defender 误报拦截 | 插件包含系统 DLL 导出转发、`WH_KEYBOARD_LL` 键盘钩子与宿主进程内状态读取逻辑，易触发启发式告警 | 运行第 7 节 `Get-FileHash` 命令核对本机 `ktmw32.dll` SHA256 是否与发布页完全一致，核对无误后再自行决定是否放行 |
-| 如何彻底恢复原版微信输入法？ | 不需要重装微信输入法，删除 `ktmw32.dll` 即可完全移除插件全部逻辑 | 双击 **`从微信输入法卸载.bat`**，或结束 3 个进程后直接删除 `C:\Program Files\Tencent\WeType\3.0.3.11\ktmw32.dll` |
+| 如何彻底恢复原版微信输入法？ | 不需要重装微信输入法，删除 `ktmw32.dll` 即可完全移除插件全部逻辑 | 双击 **`从微信输入法卸载.bat`**，或结束 3 个进程后直接删除 `C:\Program Files\Tencent\WeType\<版本号>\ktmw32.dll` |
 
 ---
 
@@ -162,13 +163,13 @@ Windows 动态链接库仅在进程启动阶段加载，因此在**首次安装�
 ### 验证 1：核对 `ktmw32.dll` 哈希一致性
 
 ```powershell
-Get-FileHash "C:\Program Files\Tencent\WeType\3.0.3.11\ktmw32.dll" -Algorithm SHA256
+Get-FileHash "C:\Program Files\Tencent\WeType\3.0.4.16\ktmw32.dll" -Algorithm SHA256
 ```
 
 期望输出中的 `Hash` 应与仓库版本一致：
 
 ```text
-C05157421808B40C80B31B64F473C7D7D464283BE99E76C6CD06F940005D2506
+8566F4DA8A4A00D68DA871240427CDAE81D15EAF869303691A758F9CFEF4966D
 ```
 
 ### 验证 2：确认微信输入法进程已自动加载插件
@@ -184,9 +185,9 @@ Get-Process wetype_renderer,wetype_server,wetype_update -ErrorAction SilentlyCon
 期望输出（`wetype_renderer` 与 `wetype_server` 均同时加载安装目录下的 `ktmw32.dll` 与系统 `System32\ktmw32.dll`）：
 
 ```text
-wetype_renderer (<PID>): C:\Program Files\Tencent\WeType\3.0.3.11\ktmw32.dll; C:\Windows\system32\ktmw32.dll
-wetype_server (<PID>): C:\Program Files\Tencent\WeType\3.0.3.11\ktmw32.dll; C:\Windows\system32\ktmw32.dll
-wetype_update (<PID>): C:\Program Files\Tencent\WeType\3.0.3.11\ktmw32.dll
+wetype_renderer (<PID>): C:\Program Files\Tencent\WeType\3.0.4.16\ktmw32.dll; C:\Windows\system32\ktmw32.dll
+wetype_server (<PID>): C:\Program Files\Tencent\WeType\3.0.4.16\ktmw32.dll; C:\Windows\system32\ktmw32.dll
+wetype_update (<PID>): C:\Program Files\Tencent\WeType\3.0.4.16\ktmw32.dll
 ```
 
 ### 验证 3：读取当前悬浮栏实时共享状态（正在打字显示候选框时运行）
@@ -206,7 +207,7 @@ python -c "import ctypes, ctypes.wintypes as w; k=ctypes.windll.kernel32; k.Open
 ## 8. 卸载与还原
 
 1. **推荐方式**：双击仓库中的 **`从微信输入法卸载.bat`**，授予管理员权限后等待自动清理完成。
-2. **手动卸载**：结束 `wetype_renderer.exe`、`wetype_server.exe`、`wetype_update.exe` 后，删除 `C:\Program Files\Tencent\WeType\3.0.3.11\ktmw32.dll` 即可恢复原状。
+2. **手动卸载**：结束 `wetype_renderer.exe`、`wetype_server.exe`、`wetype_update.exe` 后，删除 `C:\Program Files\Tencent\WeType\<版本号>\ktmw32.dll` 即可恢复原状。
 
 ---
 
@@ -222,6 +223,15 @@ python -c "import ctypes, ctypes.wintypes as w; k=ctypes.windll.kernel32; k.Open
 
 ### 后续演进方向（欢迎在功能建议模板中补充具体细节）
 
-- 基于特征码扫描自动定位新版本 `wetype_renderer.exe` 候选结构偏移，减少因微信输入法小版本升级导致的适配等待。
+- [x] 已实现：基于特征码扫描自动定位新版本 `wetype_renderer.exe` 候选结构偏移（兼容 `3.0.3.11` 与 `3.0.4.16` 及常规小版本更新）。
 - 支持配置文件切换目标翻译语种（如 中→日、中→韩、自动双语）与自定义上屏热键组合。
 - 支持浅色/深色主题跟随系统或微信输入法皮肤风格自动切换，以及第 1~9 候选项扩展或中英混排上屏模式。
+
+---
+
+## 10. 更新日志
+
+详细版本变更记录请查阅 [CHANGELOG.md](CHANGELOG.md)：
+
+- **`v1.0.1`**：新增微信输入法 `3.0.4.16` 适配与运行期特征码动态偏移解析（同步兼容 `3.0.3.11`），优化一键安装脚本的版本目录探测逻辑。
+- **`v1.0.0`**：首次发布单 DLL 自动加载插件（基于 WeType `3.0.3.11`）。

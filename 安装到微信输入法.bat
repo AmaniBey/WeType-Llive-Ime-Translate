@@ -15,18 +15,13 @@ if not exist "%~dp0ktmw32.dll" (
 )
 
 set "WETYPE_DIR="
-for %%R in ("C:\Program Files\Tencent\WeType" "C:\Program Files (x86)\Tencent\WeType") do (
-    if exist "%%~R" (
-        for /d %%D in ("%%~R\*") do (
-            if exist "%%~D\wetype_renderer.exe" set "WETYPE_DIR=%%~D"
-        )
-    )
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$p = Get-Process wetype_renderer,wetype_server,wetype_update,wetype_service -ErrorAction SilentlyContinue | Where-Object { $_.Path } | Select-Object -First 1 -ExpandProperty Path; if ($p) { Split-Path -Parent $p }"`) do (
+    if exist "%%~P\wetype_renderer.exe" set "WETYPE_DIR=%%~P"
 )
 
 if "%WETYPE_DIR%"=="" (
-    for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "(Get-Process wetype_renderer,wetype_server -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Path)"`) do (
-        for %%F in ("%%~P") do set "WETYPE_DIR=%%~dpF"
-        if "!WETYPE_DIR:~-1!"=="\" set "WETYPE_DIR=!WETYPE_DIR:~0,-1!"
+    for /f "usebackq delims=" %%D in (`powershell -NoProfile -Command "Get-ChildItem 'C:\Program Files\Tencent\WeType','C:\Program Files (x86)\Tencent\WeType' -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName 'wetype_renderer.exe') } | Sort-Object { (Get-Item (Join-Path $_.FullName 'wetype_renderer.exe')).VersionInfo.FileVersionRaw } -Descending | Select-Object -First 1 -ExpandProperty FullName"`) do (
+        set "WETYPE_DIR=%%~D"
     )
 )
 

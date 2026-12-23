@@ -1,6 +1,25 @@
+# 本地私有源码与开发工程（严禁上传至远程发布仓库）
+CMakeLists.txt
+src/
+tests/
+scripts/
+docs/
+dist/
+third_party/
+AGENTS.md
+
+# 构建与临时产物
+out/
 *.log
 *.tmp
 *.bak
+*.pdb
+*.ilk
+*.obj
+*.exp
+*.lib
 Thumbs.db
 .DS_Store
 live_state.json
+CMakeUserPresets.json
+.vs/
